@@ -23,7 +23,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { HeroCard, RingTile, Ring, SearchBar, ChipRow } from "@/components/admin/regional/RegionalUI";
 import { Link } from "@/lib/router-compat";
 import {
-  Users, Baby, Heart, CalendarDays, UsersRound, Target,
+  Users, Baby, Heart, CalendarDays, UsersRound,
   TrendingUp, TrendingDown, Search, CalendarIcon, Banknote, HandCoins, Crosshair, AlertCircle, Globe,
 } from "lucide-react";
 import { format, subMonths, subDays, startOfWeek } from "date-fns";
@@ -495,11 +495,8 @@ const SuperDashboard: React.FC = () => {
             <Tile icon={isDcg ? UsersRound : CalendarDays} label={isDcg ? "DCG events" : "Regional events"}
               value={isDcg ? kpis?.dcgEventsCount ?? 0 : kpis?.regionalEventsCount ?? 0}
               sub={`Avg ${isDcg ? kpis?.avgDcgAttendees ?? 0 : kpis?.avgRegionalAttendees ?? 0} attending`} tone="var(--chart-2)" />
-            <RingTile icon={Target} label="Attendance target" value={targetMissing ? "—" : `${targetPct}%`}
-              ring={targetMissing ? undefined : Math.min(targetPct, 100)} tone="var(--chart-1)" />
             <RingTile icon={Heart} label="Discipleship success" value={`${kpis?.successRate ?? 0}%`}
               ring={kpis?.successRate ?? 0} tone="var(--chart-4)" />
-            <Tile icon={Baby} label="Children" value={kpis?.uniqueChildAttendees ?? 0} sub="Attended this period" tone="var(--chart-3)" />
           </div>
         </div>
 
