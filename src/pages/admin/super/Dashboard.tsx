@@ -417,8 +417,8 @@ const SuperDashboard: React.FC = () => {
   );
 
   return (
-    <div className="h-full overflow-y-auto">
-      <div className="mx-auto max-w-7xl space-y-5 pb-24 lg:pb-8">
+    <div className="h-full overflow-y-auto overflow-x-hidden overscroll-x-none">
+      <div className="mx-auto min-w-0 max-w-7xl space-y-5 pb-24 lg:pb-8">
         {dataErrorNotice}
 
         {/* Filters — apply to the whole page */}
