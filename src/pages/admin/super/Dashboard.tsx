@@ -492,14 +492,6 @@ const SuperDashboard: React.FC = () => {
           </div>
         </div>
 
-        {/* On-file totals */}
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <Tile icon={Users} label="Members on file" value={kpis?.memberCount ?? 0} sub={`${kpis?.adultGrowth ?? 0}% new vs last 30 days`} tone="var(--chart-1)" />
-          <Tile icon={Users} label="Visitors on file" value={kpis?.visitorCount ?? 0} sub="Adults not yet members" tone="var(--chart-2)" />
-          <Tile icon={Baby} label="Children on file" value={kpis?.totalChildren ?? 0} sub={`${kpis?.childGrowth ?? 0}% new vs last 30 days`} tone="var(--chart-3)" />
-          <Tile icon={UsersRound} label="DCG members" value={kpis?.dcgTotalMembers ?? 0} sub={`${kpis?.dcgAdults ?? 0} adults · ${kpis?.dcgChildren ?? 0} children`} tone="var(--chart-4)" />
-        </div>
-
         {/* Trend */}
         <section className="rounded-3xl border border-border bg-card p-4 sm:p-6">
           <div className="mb-3 flex items-end justify-between gap-2">
@@ -549,6 +541,20 @@ const SuperDashboard: React.FC = () => {
             {[["Members", "1"], ["Visitors", "2"], ["Children", "3"]].map(([l, n]) => (
               <span key={l} className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full" style={{ background: `var(--chart-${n})` }} />{l}</span>
             ))}
+          </div>
+        </section>
+
+        {/* People on file */}
+        <section>
+          <div className="mb-3">
+            <h3 className="font-heading text-lg font-semibold text-foreground">People on file</h3>
+            <p className="text-xs text-muted-foreground">Everyone registered · {selectedRegionName}</p>
+          </div>
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <Tile icon={Users} label="Members on file" value={kpis?.memberCount ?? 0} sub={`${kpis?.adultGrowth ?? 0}% new vs last 30 days`} tone="var(--chart-1)" />
+            <Tile icon={Users} label="Visitors on file" value={kpis?.visitorCount ?? 0} sub="Adults not yet members" tone="var(--chart-2)" />
+            <Tile icon={Baby} label="Children on file" value={kpis?.totalChildren ?? 0} sub={`${kpis?.childGrowth ?? 0}% new vs last 30 days`} tone="var(--chart-3)" />
+            <Tile icon={UsersRound} label="DCG members" value={kpis?.dcgTotalMembers ?? 0} sub={`${kpis?.dcgAdults ?? 0} adults · ${kpis?.dcgChildren ?? 0} children`} tone="var(--chart-4)" />
           </div>
         </section>
 
