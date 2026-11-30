@@ -4,6 +4,7 @@ import { useNavigate } from "@/lib/router-compat";
 import type { PeriodFilters } from "@/components/admin/regional/dashboard/PeriodFilter";
 import { HeroCard, RingTile, SearchBar, RoundButton, ChipRow, TypePill } from "@/components/admin/regional/RegionalUI";
 import { EmptyState } from "@/components/member/MemberUI";
+import { cn } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -148,6 +149,7 @@ async function uploadEventImage(file: File, prefix = ""): Promise<string> {
 const SuperEvents: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [eventTypeFilter, setEventTypeFilter] = useState("all");
+  const [timeFilter, setTimeFilter] = useState("upcoming");
   const [regionFilter, setRegionFilter] = useState("all");
   const [periodFilters, setPeriodFilters] = useState<PeriodFilters>(() => {
     const now = new Date();
@@ -278,9 +280,15 @@ const SuperEvents: React.FC = () => {
 
       if (regionFilter !== 'all' && event.region_id !== regionFilter) return false;
 
+      const start = event.start_datetime ? new Date(event.start_datetime) : null;
+      if (start && !isNaN(start.getTime())) {
+        if (timeFilter === 'upcoming' && start < now) return false;
+        if (timeFilter === 'past' && start >= now) return false;
+      }
+
       return true;
     });
-  }, [periodFilteredEvents, searchTerm, eventTypeFilter, regionFilter]);
+  }, [periodFilteredEvents, searchTerm, eventTypeFilter, regionFilter, timeFilter]);
 
   const getEventAttendance = (eventId: string): number => {
     if (!attendanceData) return 0;
@@ -1705,6 +1713,39 @@ const SuperEvents: React.FC = () => {
         { value: 'all', label: 'All types' }, { value: 'regional', label: 'Regional' }, { value: 'dcg', label: 'DCG' },
         { value: 'special', label: 'Special' }, { value: 'global', label: 'Global' },
       ]} />
+
+      {/* Time tabs */}
+      {(() => {
+        const now = new Date();
+        const pool = periodFilteredEvents.filter((ev: any) => {
+          const n = (ev?.name ?? '').toLowerCase();
+          const q = searchTerm.toLowerCase();
+          const m = !q || n.includes(q) || (ev.location_name ?? '').toLowerCase().includes(q) || (ev.category ?? '').toLowerCase().includes(q);
+          if (!m) return false;
+          if (eventTypeFilter === 'regional' && (ev.dcg_id || ev.is_special)) return false;
+          if (eventTypeFilter === 'dcg' && !ev.dcg_id) return false;
+          if (eventTypeFilter === 'special' && !ev.is_special) return false;
+          if (eventTypeFilter === 'global' && ev.region_id) return false;
+          if (regionFilter !== 'all' && ev.region_id !== regionFilter) return false;
+          return true;
+        });
+        const counts: Record<string, number> = {
+          all: pool.length,
+          upcoming: pool.filter((ev: any) => new Date(ev.start_datetime) >= now).length,
+          past: pool.filter((ev: any) => new Date(ev.start_datetime) < now).length,
+        };
+        return (
+          <div className="grid grid-cols-3 gap-1 rounded-2xl border border-border bg-muted/50 p-1">
+            {(['upcoming', 'past', 'all'] as const).map(v => (
+              <button key={v} type="button" onClick={() => setTimeFilter(v)}
+                className={cn('flex items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-sm font-semibold capitalize transition-all', timeFilter === v ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground')}>
+                {v}
+                <span className={cn('grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[11px]', timeFilter === v ? 'bg-primary-foreground/20' : 'bg-background')}>{counts[v]}</span>
+              </button>
+            ))}
+          </div>
+        );
+      })()}
 
       <p className="px-1 text-xs font-medium text-muted-foreground">Showing {filteredEvents.length} events · {regionName}</p>
 
