@@ -47,6 +47,8 @@ const ROUTE_TITLE_MAP: Record<string, string> = {
   '/admin/super/members': 'Global Member Management',
   '/admin/super/user-management': 'User Management',
   '/admin/super/events': 'Global Event Management',
+  '/admin/super/dcg': 'Global DCG Management',
+  '/admin/super/discipleship': 'Global Discipleship',
   '/admin/super/finances': 'Global Financial Management',
   '/admin/super/communication': 'Global Communication Center',
   '/admin/super/fundraising': 'Global Fundraising Management',
@@ -208,19 +210,22 @@ const AdminLayoutMobile: React.FC<AdminLayoutProps> = ({ children, title, menuIt
 
   // Bottom nav: prefer Dashboard / Members / Events / DCG, else first 4 visible items
   const preferredOrder = [
+    '/admin/super/dashboard',
+    '/admin/super/members',
+    '/admin/super/events',
+    '/admin/super/dcg',
+    '/admin/super/discipleship',
     '/admin/regional/dashboard',
     '/admin/regional/members',
     '/admin/regional/events',
     '/admin/regional/dcg',
-    '/admin/super/dashboard',
+    '/admin/regional/discipleship',
     '/admin/super/regions',
-    '/admin/super/members',
-    '/admin/super/events',
   ];
   const itemByPath = new Map(menuItems.map(i => [i.path, i]));
   const preferred = preferredOrder.map(p => itemByPath.get(p)).filter(Boolean) as typeof menuItems;
   const remaining = menuItems.filter(i => !preferred.includes(i));
-  const bottomNav = [...preferred, ...remaining].slice(0, 4);
+  const bottomNav = [...preferred, ...remaining].slice(0, 5);
 
   return (
     <div className="min-h-svh bg-background flex flex-col">

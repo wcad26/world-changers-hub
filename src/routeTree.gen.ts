@@ -90,6 +90,8 @@ import { Route as AdminSuperCertificatesRouteImport } from './routes/admin.super
 import { Route as AdminSuperCommunicationRouteImport } from './routes/admin.super.communication'
 import { Route as AdminSuperCurrenciesRouteImport } from './routes/admin.super.currencies'
 import { Route as AdminSuperDashboardRouteImport } from './routes/admin.super.dashboard'
+import { Route as AdminSuperDcgRouteImport } from './routes/admin.super.dcg'
+import { Route as AdminSuperDiscipleshipRouteImport } from './routes/admin.super.discipleship'
 import { Route as AdminSuperEventsRouteImport } from './routes/admin.super.events'
 import { Route as AdminSuperFinancesRouteImport } from './routes/admin.super.finances'
 import { Route as AdminSuperFundraisingRouteImport } from './routes/admin.super.fundraising'
@@ -542,6 +544,16 @@ const AdminSuperDashboardRoute = AdminSuperDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AdminSuperRoute,
 } as any)
+const AdminSuperDcgRoute = AdminSuperDcgRouteImport.update({
+  id: '/dcg',
+  path: '/dcg',
+  getParentRoute: () => AdminSuperRoute,
+} as any)
+const AdminSuperDiscipleshipRoute = AdminSuperDiscipleshipRouteImport.update({
+  id: '/discipleship',
+  path: '/discipleship',
+  getParentRoute: () => AdminSuperRoute,
+} as any)
 const AdminSuperEventsRoute = AdminSuperEventsRouteImport.update({
   id: '/events',
   path: '/events',
@@ -847,6 +859,8 @@ export interface FileRoutesByFullPath {
   '/admin/super/communication': typeof AdminSuperCommunicationRoute
   '/admin/super/currencies': typeof AdminSuperCurrenciesRoute
   '/admin/super/dashboard': typeof AdminSuperDashboardRoute
+  '/admin/super/dcg': typeof AdminSuperDcgRoute
+  '/admin/super/discipleship': typeof AdminSuperDiscipleshipRoute
   '/admin/super/events': typeof AdminSuperEventsRouteWithChildren
   '/admin/super/finances': typeof AdminSuperFinancesRouteWithChildren
   '/admin/super/fundraising': typeof AdminSuperFundraisingRoute
@@ -958,6 +972,8 @@ export interface FileRoutesByTo {
   '/admin/super/communication': typeof AdminSuperCommunicationRoute
   '/admin/super/currencies': typeof AdminSuperCurrenciesRoute
   '/admin/super/dashboard': typeof AdminSuperDashboardRoute
+  '/admin/super/dcg': typeof AdminSuperDcgRoute
+  '/admin/super/discipleship': typeof AdminSuperDiscipleshipRoute
   '/admin/super/fundraising': typeof AdminSuperFundraisingRoute
   '/admin/super/homepage-settings': typeof AdminSuperHomepageSettingsRoute
   '/admin/super/locations': typeof AdminSuperLocationsRoute
@@ -1079,6 +1095,8 @@ export interface FileRoutesById {
   '/admin/super/communication': typeof AdminSuperCommunicationRoute
   '/admin/super/currencies': typeof AdminSuperCurrenciesRoute
   '/admin/super/dashboard': typeof AdminSuperDashboardRoute
+  '/admin/super/dcg': typeof AdminSuperDcgRoute
+  '/admin/super/discipleship': typeof AdminSuperDiscipleshipRoute
   '/admin/super/events': typeof AdminSuperEventsRouteWithChildren
   '/admin/super/finances': typeof AdminSuperFinancesRouteWithChildren
   '/admin/super/fundraising': typeof AdminSuperFundraisingRoute
@@ -1205,6 +1223,8 @@ export interface FileRouteTypes {
     | '/admin/super/communication'
     | '/admin/super/currencies'
     | '/admin/super/dashboard'
+    | '/admin/super/dcg'
+    | '/admin/super/discipleship'
     | '/admin/super/events'
     | '/admin/super/finances'
     | '/admin/super/fundraising'
@@ -1316,6 +1336,8 @@ export interface FileRouteTypes {
     | '/admin/super/communication'
     | '/admin/super/currencies'
     | '/admin/super/dashboard'
+    | '/admin/super/dcg'
+    | '/admin/super/discipleship'
     | '/admin/super/fundraising'
     | '/admin/super/homepage-settings'
     | '/admin/super/locations'
@@ -1436,6 +1458,8 @@ export interface FileRouteTypes {
     | '/admin/super/communication'
     | '/admin/super/currencies'
     | '/admin/super/dashboard'
+    | '/admin/super/dcg'
+    | '/admin/super/discipleship'
     | '/admin/super/events'
     | '/admin/super/finances'
     | '/admin/super/fundraising'
@@ -2085,6 +2109,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSuperDashboardRouteImport
       parentRoute: typeof AdminSuperRoute
     }
+    '/admin/super/dcg': {
+      id: '/admin/super/dcg'
+      path: '/dcg'
+      fullPath: '/admin/super/dcg'
+      preLoaderRoute: typeof AdminSuperDcgRouteImport
+      parentRoute: typeof AdminSuperRoute
+    }
+    '/admin/super/discipleship': {
+      id: '/admin/super/discipleship'
+      path: '/discipleship'
+      fullPath: '/admin/super/discipleship'
+      preLoaderRoute: typeof AdminSuperDiscipleshipRouteImport
+      parentRoute: typeof AdminSuperRoute
+    }
     '/admin/super/events': {
       id: '/admin/super/events'
       path: '/events'
@@ -2535,6 +2573,8 @@ interface AdminSuperRouteChildren {
   AdminSuperCommunicationRoute: typeof AdminSuperCommunicationRoute
   AdminSuperCurrenciesRoute: typeof AdminSuperCurrenciesRoute
   AdminSuperDashboardRoute: typeof AdminSuperDashboardRoute
+  AdminSuperDcgRoute: typeof AdminSuperDcgRoute
+  AdminSuperDiscipleshipRoute: typeof AdminSuperDiscipleshipRoute
   AdminSuperEventsRoute: typeof AdminSuperEventsRouteWithChildren
   AdminSuperFinancesRoute: typeof AdminSuperFinancesRouteWithChildren
   AdminSuperFundraisingRoute: typeof AdminSuperFundraisingRoute
@@ -2555,6 +2595,8 @@ const AdminSuperRouteChildren: AdminSuperRouteChildren = {
   AdminSuperCommunicationRoute: AdminSuperCommunicationRoute,
   AdminSuperCurrenciesRoute: AdminSuperCurrenciesRoute,
   AdminSuperDashboardRoute: AdminSuperDashboardRoute,
+  AdminSuperDcgRoute: AdminSuperDcgRoute,
+  AdminSuperDiscipleshipRoute: AdminSuperDiscipleshipRoute,
   AdminSuperEventsRoute: AdminSuperEventsRouteWithChildren,
   AdminSuperFinancesRoute: AdminSuperFinancesRouteWithChildren,
   AdminSuperFundraisingRoute: AdminSuperFundraisingRoute,

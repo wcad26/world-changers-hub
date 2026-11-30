@@ -31,6 +31,8 @@ export const SUPER_PAGES: SuperPageDef[] = [
   { permission: 'super_dashboard_view',     title: 'Dashboard',          path: '/admin/super/dashboard' },
   { permission: 'super_members_view',       title: 'Members',            path: '/admin/super/members' },
   { permission: 'super_events_view',        title: 'Events',             path: '/admin/super/events' },
+  { permission: 'super_dcg_view',           title: 'DCG',                path: '/admin/super/dcg' },
+  { permission: 'super_discipleship_view',  title: 'Discipleship',       path: '/admin/super/discipleship' },
   { permission: 'super_locations_manage',   title: 'Locations',          path: '/admin/super/locations' },
   { permission: 'super_finances_view',      title: 'Finances',           path: '/admin/super/finances' },
   { permission: 'super_regions_view',       title: 'Regions',            path: '/admin/super/regions' },
@@ -60,6 +62,8 @@ export const SUPER_PERMISSION_CATALOG: SuperPermissionDef[] = [
   { key: 'super_events_view',         group: 'Programs', label: 'View Events',             hint: 'Open the global events page' },
   { key: 'super_events_manage',       group: 'Programs', label: 'Manage Global Events',    hint: 'Create, edit, or delete inter-regional events' },
   { key: 'super_certificates_view',   group: 'Programs', label: 'View Certificates',       hint: 'Open the certificates page' },
+  { key: 'super_dcg_view',            group: 'Programs', label: 'View DCGs',               hint: 'Open the global DCG network page' },
+  { key: 'super_discipleship_view',   group: 'Programs', label: 'View Discipleship',       hint: 'Open the global discipleship page' },
   { key: 'super_certificates_manage', group: 'Programs', label: 'Manage Certificates',     hint: 'Issue, edit, delete or email certificates globally' },
 
   // Money

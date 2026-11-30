@@ -13,6 +13,8 @@ import {
   Info,
   Home,
   Award,
+  Heart,
+  Users2,
   Settings as SettingsIcon,
 } from "lucide-react";
 import { useSuperAdminPermissions } from "@/hooks/useSuperAdminPermissions";
@@ -35,6 +37,8 @@ const ALL_MENU_ITEMS: MenuItem[] = [
   { title: "Dashboard",          path: "/admin/super/dashboard",         icon: LayoutDashboard as IconType, permission: "super_dashboard_view" },
   { title: "Members",            path: "/admin/super/members",           icon: Users as IconType,           permission: "super_members_view" },
   { title: "Events",             path: "/admin/super/events",            icon: Calendar as IconType,        permission: "super_events_view" },
+  { title: "DCG",                path: "/admin/super/dcg",               icon: Users2 as IconType,          permission: "super_dcg_view" },
+  { title: "Discipleship",       path: "/admin/super/discipleship",      icon: Heart as IconType,           permission: "super_discipleship_view" },
   { title: "Locations",          path: "/admin/super/locations",         icon: MapPin as IconType,          permission: "super_locations_manage" },
   { title: "Finances",           path: "/admin/super/finances",          icon: PiggyBank as IconType,       permission: "super_finances_view" },
   { title: "Regions",            path: "/admin/super/regions",           icon: Globe as IconType,           permission: "super_regions_view" },
