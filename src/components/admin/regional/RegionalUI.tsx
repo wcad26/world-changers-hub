@@ -63,7 +63,7 @@ export function RingTile({ icon: Icon, label, value, ring, ringLabel, tone = 'va
         <div className="min-w-0 flex-1">
           <span className="grid h-8 w-8 place-items-center rounded-xl" style={{ background: `color-mix(in oklab, ${tone} 15%, transparent)`, color: tone }}><Icon className="h-4 w-4" /></span>
           <p className="mt-2 font-heading text-2xl font-bold leading-none text-foreground">{value}</p>
-          <p className="mt-1 truncate text-xs font-medium text-muted-foreground">{label}</p>
+          <p className="mt-1 text-xs font-medium leading-snug text-muted-foreground">{label}</p>
         </div>
         {ring !== undefined && (
           <div className="flex flex-col items-center gap-0.5">

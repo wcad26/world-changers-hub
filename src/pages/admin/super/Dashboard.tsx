@@ -411,7 +411,7 @@ const SuperDashboard: React.FC = () => {
       <div className="pointer-events-none absolute -right-10 -top-10 h-24 w-24 rounded-full blur-2xl" style={{ background: `color-mix(in oklab, ${tone} 18%, transparent)` }} />
       <span className="relative grid h-8 w-8 place-items-center rounded-xl" style={{ background: `color-mix(in oklab, ${tone} 15%, transparent)`, color: tone }}><Icon className="h-4 w-4" /></span>
       <p className="relative mt-2 font-heading text-2xl font-bold leading-none text-foreground">{value}</p>
-      <p className="relative mt-1 truncate text-xs font-medium text-foreground">{label}</p>
+      <p className="relative mt-1 text-xs font-medium leading-snug text-foreground">{label}</p>
       <p className="relative truncate text-[11px] text-muted-foreground">{sub}</p>
     </div>
   );
