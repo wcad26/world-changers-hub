@@ -45,3 +45,7 @@
 - [ ] Certificates
 - [ ] About Us
 - [ ] Settings
+
+# Dashboard adjustments
+- [ ] Replace Super Admin DCG members KPI with filtered special-event visitors
+- [ ] Remove regional dashboard search, attendance-target tile, attended-children tile and quick links
