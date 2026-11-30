@@ -1,3 +1,4 @@
+import RefreshMemberStatusButton from '@/components/admin/shared/RefreshMemberStatusButton';
 
 import React from 'react';
 import { useNavigate } from '@/lib/router-compat';
@@ -318,7 +319,8 @@ const Members: React.FC = () => {
         {/* Search + actions */}
         <div className="flex items-center gap-2">
           <SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="Search name, email or phone" />
-          <RoundButton icon={Download} label={`Export ${filteredMembers.length} to CSV`} onClick={handleExportMembers} />
+          <RefreshMemberStatusButton />
+        <RoundButton icon={Download} label={`Export ${filteredMembers.length} to CSV`} onClick={handleExportMembers} />
           <RoundButton icon={UserPlus} label="Register member" primary onClick={() => setRegisterDialogOpen(true)} />
         </div>
 

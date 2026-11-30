@@ -1,3 +1,4 @@
+import RefreshMemberStatusButton from '@/components/admin/shared/RefreshMemberStatusButton';
 import React from 'react';
 import { useNavigate } from '@/lib/router-compat';
 import { Button } from '@/components/ui/button';
@@ -216,6 +217,7 @@ const SuperMembers: React.FC = () => {
 
       <div className="flex items-center gap-2">
         <SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="Search name, email or phone" />
+        <RefreshMemberStatusButton />
         <RoundButton icon={Download} label={`Export ${filteredMembers.length} to CSV`} onClick={handleExport} />
       </div>
 
