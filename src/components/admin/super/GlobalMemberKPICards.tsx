@@ -1,7 +1,5 @@
 import React, { useMemo } from 'react';
 import { Users, CheckCircle, Clock, Baby, Star, TrendingUp, TrendingDown } from 'lucide-react';
-import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
 import { buildChildrenSet } from '@/utils/childUtils';
 import type { MemberWithDetails } from '@/hooks/useAllMembers';
 import { HeroCard, RingTile } from '@/components/admin/regional/RegionalUI';
@@ -19,39 +17,11 @@ interface GlobalMemberKPICardsProps {
 const GlobalMemberKPICards: React.FC<GlobalMemberKPICardsProps> = ({
   members, isLoading, memberRelationships, specialEventIds, scopeLabel = 'All regions', selected = 'all', onSelect,
 }) => {
-  // Fetch last 5 regional attendance events (across ALL regions) + records
-  const { data: recentAttendance } = useQuery({
-    queryKey: ['global-member-kpi-activity'],
-    queryFn: async () => {
-      const { data: events } = await supabase
-        .from('attendance_events')
-        .select('id')
-        .not('region_id', 'is', null)
-        .is('dcg_id', null)
-        .order('event_date', { ascending: false })
-        .limit(5);
-      if (!events?.length) return { eventCount: 0, records: [] as { member_id: string }[] };
-      const eventIds = events.map(e => e.id);
-      const { data: records } = await supabase
-        .from('attendance_records')
-        .select('member_id')
-        .in('event_id', eventIds)
-        .eq('is_present', true);
-      return { eventCount: events.length, records: records || [] };
-    },
-  });
-
-  const activeMemberIds = useMemo(() => {
-    if (!recentAttendance || recentAttendance.eventCount === 0) return new Set<string>();
-    const threshold = Math.ceil(recentAttendance.eventCount / 2);
-    const countMap = new Map<string, number>();
-    recentAttendance.records.forEach(r => {
-      countMap.set(r.member_id, (countMap.get(r.member_id) || 0) + 1);
-    });
-    const set = new Set<string>();
-    countMap.forEach((count, id) => { if (count >= threshold) set.add(id); });
-    return set;
-  }, [recentAttendance]);
+  // Active status is maintained in the database by the weekly activity job.
+  const activeMemberIds = useMemo(
+    () => new Set((members || []).filter((m: any) => m.status === 'active').map((m: any) => m.id as string)),
+    [members]
+  );
 
   const kpiData = useMemo(() => {
     if (!members) return null;

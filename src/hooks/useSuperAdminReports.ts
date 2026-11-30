@@ -22,7 +22,7 @@ export const useSuperAdminReports = (timeFrame?: TimeFrameParams) => {
       // Fetch ALL members + relationships once so we can apply the strict child rule globally
       const { data: allMembersRaw, error: allMembersError } = await supabase
         .from('members')
-        .select('id, region_id, created_at, member_type, profiles:profile_id(date_of_birth)');
+        .select('id, region_id, created_at, member_type, status, profiles:profile_id(date_of_birth)');
       if (allMembersError) throw allMembersError;
 
       const { data: allRelationshipsRaw } = await supabase
@@ -117,27 +117,9 @@ export const useSuperAdminReports = (timeFrame?: TimeFrameParams) => {
 
           // Calculate active percentage based on regional events
           const regionEvents = (regionalAttendanceEvents || []).filter(e => e.region_id === region.id);
-          let activeMembersCount = 0;
-          
-          members.forEach(member => {
-            // Count absences for this member in regional events
-            let absenceCount = 0;
-            regionEvents.forEach(event => {
-              const record = regionalAttendanceRecords.find(
-                r => r.event_id === event.id && r.member_id === member.id
-              );
-              // If no record exists OR is_present is false, count as absence
-              if (!record || record.is_present === false) {
-                absenceCount++;
-              }
-            });
-            
-            // If less than 3 absences, member is active
-            if (absenceCount < 3) {
-              activeMembersCount++;
-            }
-          });
-          
+          // Active status is maintained in the database by the weekly activity job.
+          const activeMembersCount = members.filter((m: any) => m.status === 'active').length;
+
           const activePercentage = totalMembers > 0 ? (activeMembersCount / totalMembers) * 100 : 0;
 
           return {
@@ -187,34 +169,9 @@ export const useSuperAdminReports = (timeFrame?: TimeFrameParams) => {
         const totalDcgMembers = regionDcgMembers.length;
         
         // Calculate active members (< 3 absences in last month)
-        let activeMembersCount = 0;
-        regionDcgMembers.forEach(dcgMember => {
-          // Get attendance events for DCGs in this region
-          const regionDcgIds = (dcgsByRegion || [])
-            .filter(d => d.region_id === region.id)
-            .map(d => d.id);
-          
-          const memberEvents = (dcgAttendanceEvents || []).filter(
-            e => Boolean(e.dcg_id) && regionDcgIds.includes(e.dcg_id!)
-          );
-          
-          // Count absences for this member
-          let absenceCount = 0;
-          memberEvents.forEach(event => {
-            const record = dcgAttendanceRecords.find(
-              r => r.event_id === event.id && r.member_id === dcgMember.member_id
-            );
-            if (record && record.is_present === false) {
-              absenceCount++;
-            }
-          });
-          
-          // If less than 3 absences, member is active
-          if (absenceCount < 3) {
-            activeMembersCount++;
-          }
-        });
-        
+        const statusById = new Map((membersByRegion || []).map((m: any) => [m.id, m.status]));
+        const activeMembersCount = regionDcgMembers.filter(dm => statusById.get(dm.member_id) === 'active').length;
+
         const activePercentage = totalDcgMembers > 0 ? (activeMembersCount / totalDcgMembers) * 100 : 0;
         
         // Calculate growth for selected period for DCG members
