@@ -443,7 +443,7 @@ const SuperDashboard: React.FC = () => {
           <div className="grid gap-2 sm:grid-cols-2">
             <Select value={regionId} onValueChange={setRegionId}>
               <SelectTrigger className="h-11 rounded-full border-border bg-card px-4 text-sm font-semibold">
-                <span className="flex min-w-0 items-center gap-2"><Globe className="h-4 w-4 shrink-0 text-primary" /><SelectValue /></span>
+                <div className="flex min-w-0 items-center gap-2 overflow-hidden whitespace-nowrap"><Globe className="h-4 w-4 shrink-0 text-primary" /><SelectValue /></div>
               </SelectTrigger>
               <SelectContent className="rounded-2xl">
                 <SelectItem value="all">All regions</SelectItem>
