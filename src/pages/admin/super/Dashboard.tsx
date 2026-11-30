@@ -20,7 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { HeroCard, RingTile, Ring, SearchBar, ChipRow } from "@/components/admin/regional/RegionalUI";
+import { HeroCard, RingTile, Ring, ChipRow } from "@/components/admin/regional/RegionalUI";
 import {
   Users, Baby, Heart, CalendarDays, UsersRound,
   TrendingUp, TrendingDown, Search, CalendarIcon, Banknote, HandCoins, Crosshair, AlertCircle, Globe,
@@ -39,7 +39,7 @@ const SuperDashboard: React.FC = () => {
   const [customRange, setCustomRange] = useState<{ from: Date | undefined; to: Date | undefined }>({ from: undefined, to: undefined });
   const [regionId, setRegionId] = useState<string>("all");
   const [eventType, setEventType] = useState("regional");
-  const [searchQuery, setSearchQuery] = useState("");
+  const searchQuery: string = "";
 
   const { data: regions } = useAllRegions({ includeInactive: false });
 
@@ -423,9 +423,9 @@ const SuperDashboard: React.FC = () => {
 
         {/* Filters — apply to the whole page */}
         <div className="space-y-2">
-          <div className="flex items-center gap-2">
-            <SearchBar value={searchQuery} onChange={setSearchQuery} placeholder="Search events…" />
-            {quickPeriod === "custom" && (
+          {quickPeriod === "custom" && (
+          <div className="flex items-center justify-end gap-2">
+            {(
               <Popover>
                 <PopoverTrigger asChild>
                   <button type="button" aria-label="Pick dates" className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-border bg-card text-foreground hover:bg-muted">
@@ -440,6 +440,7 @@ const SuperDashboard: React.FC = () => {
               </Popover>
             )}
           </div>
+          )}
           <div className="grid gap-2 sm:grid-cols-2">
             <Select value={regionId} onValueChange={setRegionId}>
               <SelectTrigger className="h-11 rounded-full border-border bg-card px-4 text-sm font-semibold">
