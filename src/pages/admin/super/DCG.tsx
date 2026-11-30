@@ -1,10 +1,10 @@
 import React, { useMemo, useState } from "react";
-import { Globe, MapPin, Clock, Users, CheckCircle, XCircle, Search } from "lucide-react";
+import { Globe, MapPin, Clock, Search } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useAllDcgs, DcgWithRegionAndLeader } from "@/hooks/useAllDcgs";
 import { useAllRegions } from "@/hooks/useAllRegions";
-import { HeroCard, RingTile, SearchBar, ChipRow, StatusPill } from "@/components/admin/regional/RegionalUI";
+import { HeroCard, SearchBar, ChipRow, StatusPill } from "@/components/admin/regional/RegionalUI";
 import { EmptyState } from "@/components/member/MemberUI";
 
 type StatusFilter = "all" | "active" | "inactive";
@@ -62,6 +62,8 @@ const SuperDCG: React.FC = () => {
   return (
     <div className="h-full overflow-x-hidden">
       <div className="mx-auto min-w-0 max-w-7xl space-y-5 pb-24 lg:pb-8">
+        <SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="Search DCGs by name, leader, or location" />
+
         {/* Multi-region filters */}
         <div className="space-y-2">
           <Select value={regionFilter} onValueChange={setRegionFilter}>
@@ -87,15 +89,6 @@ const SuperDCG: React.FC = () => {
           ring={totalDcgs > 0 ? Math.min(100, Math.round((activeDcgs / totalDcgs) * 100)) : undefined}
           ringLabel="Active"
         />
-        <div className="grid grid-cols-2 gap-3">
-          <RingTile icon={CheckCircle} label="Active groups" value={activeDcgs} tone="var(--chart-2)"
-            active={statusFilter === "active"} onClick={() => setStatusFilter(statusFilter === "active" ? "all" : "active")} />
-          <RingTile icon={XCircle} label="Inactive groups" value={totalDcgs - activeDcgs} tone="var(--chart-4)"
-            active={statusFilter === "inactive"} onClick={() => setStatusFilter(statusFilter === "inactive" ? "all" : "inactive")} />
-        </div>
-
-        <SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="Search DCGs by name, leader, or location" />
-
         <p className="px-1 text-xs font-medium text-muted-foreground">Showing {filteredDcgs.length} DCGs · {regionName}</p>
 
         {isLoading ? (

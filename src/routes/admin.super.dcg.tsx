@@ -9,4 +9,16 @@ function RoutePage() {
   return (<SuperAdminSessionRoute><SuperAdminLayout><SuperAdminErrorBoundary resetKey={location.pathname}><Page /></SuperAdminErrorBoundary></SuperAdminLayout></SuperAdminSessionRoute>);
 }
 
-export const Route = createFileRoute("/admin/super/dcg")({ component: RoutePage });
+export const Route = createFileRoute("/admin/super/dcg")({
+  component: RoutePage,
+  head: () => ({
+    meta: [
+      { title: "Global DCG Network | WCA Super Admin" },
+      { name: "description", content: "View WCA Deeper Christian Groups, leaders and membership across all regions." },
+      { property: "og:title", content: "Global DCG Network | WCA Super Admin" },
+      { property: "og:description", content: "View WCA Deeper Christian Groups, leaders and membership across all regions." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+});
