@@ -217,3 +217,10 @@
   --background: oklch(0.985 0.002 248);
   color-scheme: light;
 }
+
+/* Filled/active primary buttons use the light-mode primary in dark mode too */
+.dark .bg-primary {
+  --primary: oklch(0.359 0.084 335.2);
+  --primary-foreground: oklch(0.985 0.002 248);
+}
+.dark .border-primary.bg-primary { border-color: oklch(0.359 0.084 335.2); }
