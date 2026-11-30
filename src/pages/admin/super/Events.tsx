@@ -1,7 +1,9 @@
 import React, { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@/lib/router-compat";
-import PeriodFilter, { PeriodFilters } from "@/components/admin/regional/dashboard/PeriodFilter";
+import type { PeriodFilters } from "@/components/admin/regional/dashboard/PeriodFilter";
+import { HeroCard, RingTile, SearchBar, RoundButton, ChipRow, TypePill } from "@/components/admin/regional/RegionalUI";
+import { EmptyState } from "@/components/member/MemberUI";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -1601,114 +1603,22 @@ const SuperEvents: React.FC = () => {
     return <Badge variant="secondary">Regional</Badge>;
   };
 
-  return (
-    <div className="space-y-6">
-      {/* Period + filters row */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-        <PeriodFilter
-          filters={periodFilters}
-          onFiltersChange={(p) => setPeriodFilters(prev => ({ ...prev, ...p }))}
-          className="mb-0"
-        />
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative">
-            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input placeholder="Search events..." className="pl-8 w-[220px]" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
-          </div>
-          <Select value={eventTypeFilter} onValueChange={setEventTypeFilter}>
-            <SelectTrigger className="w-[140px]"><SelectValue placeholder="All Types" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Types</SelectItem>
-              <SelectItem value="regional">Regional</SelectItem>
-              <SelectItem value="dcg">DCG</SelectItem>
-              <SelectItem value="special">Special</SelectItem>
-              <SelectItem value="global">Global</SelectItem>
-            </SelectContent>
-          </Select>
-          <Select value={regionFilter} onValueChange={setRegionFilter}>
-            <SelectTrigger className="w-[180px]"><SelectValue placeholder="All Regions" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Regions</SelectItem>
-              {(regions || []).map((r: any) => (
-                <SelectItem key={r.id} value={r.id}>{r.name}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Button variant="outline" onClick={() => navigate('/admin/super/attendance/scan')}><UserCheck className="mr-2 h-4 w-4" />Record Attendance</Button>
-          <Button variant="outline" onClick={() => setSeriesDialogOpen(true)}><Repeat className="mr-2 h-4 w-4" />Recurring Series</Button>
-          <Button onClick={() => setCreateDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Add Event</Button>
-        </div>
-      </div>
+  const PERIOD_MONTHS: Record<string, number> = { '1m': 1, '3m': 3, '6m': 6, '1y': 12 };
+  const quickPeriod = periodFilters.quickDateRange === '1-year' ? '1y' : (periodFilters.quickDateRange as string) || 'all';
+  const setQuickPeriod = (v: string) => {
+    const months = PERIOD_MONTHS[v];
+    if (!months) { setPeriodFilters({ dateRange: { from: undefined, to: undefined }, quickDateRange: v } as any); return; }
+    const from = new Date(); from.setMonth(from.getMonth() - months);
+    setPeriodFilters({ dateRange: { from, to: undefined }, quickDateRange: v } as any);
+  };
+  const regionName = regionFilter === 'all' ? 'All regions' : ((regions || []).find((r: any) => r.id === regionFilter)?.name || 'Region');
+  const typeTone = (event: any) => event.is_special ? 'var(--chart-4)' : event.dcg_id ? 'var(--chart-5)' : !event.region_id ? 'var(--primary)' : 'var(--chart-2)';
+  const typeText = (event: any) => event.is_special ? 'Special' : event.dcg_id ? 'DCG' : !event.region_id ? 'Global' : 'Regional';
+  const toggleType = (v: string) => setEventTypeFilter(eventTypeFilter === v ? 'all' : v);
 
-      {/* KPI cards (5) */}
-      <div className="grid gap-4 md:grid-cols-5">
-        {renderKpi('Total Events', analyticsData.total.count, `Avg: ${analyticsData.total.avg} attendees`, analyticsData.total.growth, CalendarDays, 'text-primary', 'bg-primary/10')}
-        {renderKpi('Regional Events', analyticsData.regional.count, `Avg: ${analyticsData.regional.avg} attendees`, analyticsData.regional.growth, Layers, 'text-primary', 'bg-primary/10')}
-        {renderKpi('DCG Events', analyticsData.dcg.count, `Avg: ${analyticsData.dcg.avg} attendees`, analyticsData.dcg.growth, UserCheck, 'text-purple-600', 'bg-purple-500/10')}
-        {renderKpi('Special Events', analyticsData.special.count, `Avg: ${analyticsData.special.avg} attendees`, analyticsData.special.growth, Star, 'text-amber-600', 'bg-amber-500/10')}
-        {renderKpi('Attendance Target', `${analyticsData.target.pct}%`, `${analyticsData.target.totalAttendees} of ${analyticsData.target.totalCapacity} capacity`, null, Target, 'text-emerald-600', 'bg-emerald-500/10')}
-      </div>
-
-      {/* Events table */}
-      <div className="rounded-2xl border border-border/40 bg-card/60 backdrop-blur-sm">
-        <div className="p-5 border-b border-border/40 flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
-            <CalendarDays className="h-5 w-5" />
-          </div>
-          <div>
-            <h3 className="font-semibold">Events</h3>
-            <p className="text-sm text-muted-foreground">View and manage events across all WCA regions.</p>
-          </div>
-        </div>
-        <div className="p-2 overflow-x-auto">
-          {isLoading ? (
-            <div className="p-4 space-y-2">{Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-12 w-full" />)}</div>
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Event Name</TableHead>
-                  <TableHead>Type</TableHead>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Time</TableHead>
-                  <TableHead>Location</TableHead>
-                  <TableHead>Region</TableHead>
-                  <TableHead className="text-right">Capacity</TableHead>
-                  <TableHead className="text-right">Attendance</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredEvents.length === 0 ? (
-                  <TableRow><TableCell colSpan={9} className="text-center py-10 text-muted-foreground">No events found for the selected filters.</TableCell></TableRow>
-                ) : filteredEvents.map((event: any) => (
-                  <TableRow key={event.id}>
-                    <TableCell>
-                      <div className="font-medium flex items-center gap-1.5 flex-wrap">
-                        <span>{event.name}</span>
-                        {event.recurrence_rule_id && (
-                          <Badge variant="outline" className="text-[10px] px-1.5 py-0 gap-1 border-primary/30 text-primary bg-primary/5">
-                            <Repeat className="h-2.5 w-2.5" /> Recurring
-                          </Badge>
-                        )}
-                      </div>
-                      <div className="flex items-center gap-1 mt-1">
-                        {event.is_public ? <Eye className="h-3 w-3 text-muted-foreground" /> : <EyeOff className="h-3 w-3 text-muted-foreground" />}
-                        <span className="text-xs text-muted-foreground">{event.is_public ? 'Public' : 'Private'}</span>
-                      </div>
-                    </TableCell>
-                    <TableCell>{renderTypeBadge(event)}</TableCell>
-                    <TableCell className="text-sm">{formatDateRange(event.start_datetime, event.end_datetime)}</TableCell>
-                    <TableCell className="text-sm">{formatTimeRange(event.start_datetime, event.end_datetime)}</TableCell>
-                    <TableCell className="text-sm">{event.location_name || 'TBD'}</TableCell>
-                    <TableCell className="text-sm">
-                      {event.region_id ? (event.regions?.name || 'Regional') : <span className="inline-flex items-center gap-1 text-primary"><Globe className="h-3 w-3" />Global</span>}
-                    </TableCell>
-                    <TableCell className="text-right text-sm">{event.capacity ?? 'N/A'}</TableCell>
-                    <TableCell className="text-right text-sm font-medium">{getEventAttendance(event.id)}</TableCell>
-                    <TableCell className="text-right">
+  const eventMenu = (event: any) => (
                       <DropdownMenu>
-                        <DropdownMenuTrigger asChild><Button variant="ghost" size="sm"><MoreHorizontal className="h-4 w-4" /></Button></DropdownMenuTrigger>
+                        <DropdownMenuTrigger asChild><button type="button" onClick={(e) => e.stopPropagation()} aria-label="Event actions" className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"><MoreHorizontal className="h-4 w-4" /></button></DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem onClick={() => openEditDialog(event)}><Edit className="mr-2 h-4 w-4" />Edit</DropdownMenuItem>
                           <DropdownMenuItem 
@@ -1749,14 +1659,128 @@ const SuperEvents: React.FC = () => {
                           <DropdownMenuItem className="text-destructive" onClick={() => setEventToDelete(event.id)}><Trash2 className="mr-2 h-4 w-4" />Delete</DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
+  );
+
+  return (
+    <div className="h-full overflow-x-hidden">
+    <div className="mx-auto min-w-0 max-w-7xl space-y-5 pb-24 lg:pb-8">
+      {/* Multi-region filters — drive the whole page */}
+      <div className="space-y-2">
+        <Select value={regionFilter} onValueChange={setRegionFilter}>
+          <SelectTrigger className="h-11 rounded-full border-border bg-card px-4 text-sm font-semibold">
+            <div className="flex min-w-0 items-center gap-2"><Globe className="h-4 w-4 shrink-0 text-primary" /><span className="truncate"><SelectValue placeholder="All regions" /></span></div>
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All regions</SelectItem>
+            {(regions || []).map((r: any) => <SelectItem key={r.id} value={r.id}>{r.name}</SelectItem>)}
+          </SelectContent>
+        </Select>
+        <ChipRow value={quickPeriod} onChange={setQuickPeriod} options={[
+          { value: 'all', label: 'All time' }, { value: '1m', label: '1 month' }, { value: '3m', label: '3 months' },
+          { value: '6m', label: '6 months' }, { value: '1y', label: '1 year' },
+        ]} />
+      </div>
+
+      <HeroCard
+        eyebrow={`${regionName} · Events`}
+        value={analyticsData.total.count.toLocaleString()}
+        sub={`Avg ${analyticsData.total.avg} attending · ${analyticsData.target.totalAttendees.toLocaleString()} total attendance${analyticsData.total.growth ? ` · ${analyticsData.total.growth > 0 ? '+' : ''}${analyticsData.total.growth}% vs last month` : ''}`}
+        ring={analyticsData.target.totalCapacity > 0 ? analyticsData.target.pct : undefined}
+        ringLabel="Of capacity"
+      />
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+        <RingTile icon={Layers} label={`Regional events · avg ${analyticsData.regional.avg}`} value={analyticsData.regional.count} tone="var(--chart-2)" active={eventTypeFilter === 'regional'} onClick={() => toggleType('regional')} />
+        <RingTile icon={UserCheck} label={`DCG events · avg ${analyticsData.dcg.avg}`} value={analyticsData.dcg.count} tone="var(--chart-5)" active={eventTypeFilter === 'dcg'} onClick={() => toggleType('dcg')} />
+        <RingTile icon={Star} label={`Special events · avg ${analyticsData.special.avg}`} value={analyticsData.special.count} tone="var(--chart-4)" active={eventTypeFilter === 'special'} onClick={() => toggleType('special')} />
+      </div>
+
+      <div className="flex items-center gap-2">
+        <SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="Search events, places or regions" />
+        <RoundButton icon={UserCheck} label="Record attendance" onClick={() => navigate('/admin/super/attendance/scan')} />
+        <RoundButton icon={Repeat} label="Recurring series" onClick={() => setSeriesDialogOpen(true)} />
+        <RoundButton icon={Plus} label="Add event" primary onClick={() => setCreateDialogOpen(true)} />
+      </div>
+
+      <ChipRow value={eventTypeFilter} onChange={setEventTypeFilter} options={[
+        { value: 'all', label: 'All types' }, { value: 'regional', label: 'Regional' }, { value: 'dcg', label: 'DCG' },
+        { value: 'special', label: 'Special' }, { value: 'global', label: 'Global' },
+      ]} />
+
+      <p className="px-1 text-xs font-medium text-muted-foreground">Showing {filteredEvents.length} events · {regionName}</p>
+
+      {isLoading ? (
+        <div className="space-y-2">{Array.from({ length: 5 }).map((_, i) => <div key={i} className="h-20 animate-pulse rounded-2xl bg-muted" />)}</div>
+      ) : filteredEvents.length === 0 ? (
+        <EmptyState icon={CalendarDays} title="No events found" hint="Try another region, period or filter." />
+      ) : (
+        <>
+          <ul className="grid gap-2 md:grid-cols-2 lg:hidden">
+            {filteredEvents.map((event: any) => {
+              const d = event.start_datetime ? new Date(event.start_datetime) : null;
+              return (
+                <li key={event.id} className="min-w-0">
+                  <div role="button" tabIndex={0} onClick={() => navigate(`/admin/super/events/${event.id}/report`)}
+                    onKeyDown={(e) => e.key === 'Enter' && navigate(`/admin/super/events/${event.id}/report`)}
+                    className="flex min-w-0 items-center gap-3 rounded-2xl border border-border bg-card p-3 transition active:scale-[0.99]">
+                    <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-primary/15 to-secondary/25 text-center leading-none text-primary">
+                      <span className="text-[10px] font-semibold uppercase">{d ? format(d, 'MMM') : '—'}</span>
+                      <span className="font-heading text-lg font-bold">{d ? format(d, 'dd') : ''}</span>
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-semibold text-foreground">{event.name}</p>
+                      <p className="truncate text-xs text-muted-foreground">{event.region_id ? (event.regions?.name || 'Regional') : 'Global'} · {event.location_name || 'TBD'}</p>
+                      <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                        <TypePill label={typeText(event)} tone={typeTone(event)} />
+                        {event.recurrence_rule_id && <TypePill label="Recurring" />}
+                        <span className="text-[11px] font-medium text-muted-foreground">{getEventAttendance(event.id)} attended</span>
+                      </div>
+                    </div>
+                    {eventMenu(event)}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+
+          <div className="hidden overflow-hidden rounded-2xl border border-border bg-card lg:block">
+            <Table>
+              <TableHeader>
+                <TableRow className="bg-muted/40 hover:bg-muted/40">
+                  <TableHead>Event</TableHead>
+                  <TableHead>Type</TableHead>
+                  <TableHead>Date</TableHead>
+                  <TableHead className="hidden xl:table-cell">Location</TableHead>
+                  <TableHead>Region</TableHead>
+                  <TableHead className="text-right">Attended</TableHead>
+                  <TableHead className="w-12" />
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredEvents.map((event: any) => (
+                  <TableRow key={event.id} className="cursor-pointer" onClick={() => navigate(`/admin/super/events/${event.id}/report`)}>
+                    <TableCell>
+                      <p className="font-medium">{event.name}</p>
+                      <p className="flex items-center gap-1 text-xs text-muted-foreground">
+                        {event.is_public ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
+                        {event.is_public ? 'Public' : 'Private'}{event.recurrence_rule_id ? ' · Recurring' : ''}
+                      </p>
                     </TableCell>
+                    <TableCell><TypePill label={typeText(event)} tone={typeTone(event)} /></TableCell>
+                    <TableCell className="text-sm">
+                      <p>{formatDateRange(event.start_datetime, event.end_datetime)}</p>
+                      <p className="text-xs text-muted-foreground">{formatTimeRange(event.start_datetime, event.end_datetime)}</p>
+                    </TableCell>
+                    <TableCell className="hidden max-w-[200px] truncate text-sm xl:table-cell">{event.location_name || 'TBD'}</TableCell>
+                    <TableCell className="text-sm text-muted-foreground">{event.region_id ? (event.regions?.name || 'Regional') : 'Global'}</TableCell>
+                    <TableCell className="text-right text-sm font-semibold">{getEventAttendance(event.id)}{event.capacity ? <span className="font-normal text-muted-foreground"> / {event.capacity}</span> : null}</TableCell>
+                    <TableCell onClick={(e) => e.stopPropagation()}>{eventMenu(event)}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
-          )}
-        </div>
-      </div>
+          </div>
+        </>
+      )}
 
       {/* Create Event Dialog */}
       <RecurringSeriesDialog open={seriesDialogOpen} onOpenChange={setSeriesDialogOpen} />
@@ -1840,6 +1864,7 @@ const SuperEvents: React.FC = () => {
           event={selectedEvent}
         />
       )}
+    </div>
     </div>
   );
 };

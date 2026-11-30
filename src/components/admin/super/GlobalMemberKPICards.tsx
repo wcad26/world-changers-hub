@@ -4,16 +4,20 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { buildChildrenSet } from '@/utils/childUtils';
 import type { MemberWithDetails } from '@/hooks/useAllMembers';
+import { HeroCard, RingTile } from '@/components/admin/regional/RegionalUI';
 
 interface GlobalMemberKPICardsProps {
   members: MemberWithDetails[] | undefined;
   isLoading: boolean;
   memberRelationships: { member_id: string; related_member_id: string }[];
   specialEventIds: Set<string>;
+  scopeLabel?: string;
+  selected?: string;
+  onSelect?: (v: string) => void;
 }
 
 const GlobalMemberKPICards: React.FC<GlobalMemberKPICardsProps> = ({
-  members, isLoading, memberRelationships, specialEventIds,
+  members, isLoading, memberRelationships, specialEventIds, scopeLabel = 'All regions', selected = 'all', onSelect,
 }) => {
   // Fetch last 5 regional attendance events (across ALL regions) + records
   const { data: recentAttendance } = useQuery({
@@ -107,38 +111,40 @@ const GlobalMemberKPICards: React.FC<GlobalMemberKPICardsProps> = ({
 
   if (isLoading || !kpiData) {
     return (
-      <div className="grid gap-4 md:grid-cols-5">
-        {Array.from({ length: 5 }).map((_, i) => (
-          <div key={i} className="rounded-2xl border border-border/40 bg-card/60 backdrop-blur-sm p-5 h-[140px] animate-pulse" />
-        ))}
+      <div className="space-y-3">
+        <div className="h-36 animate-pulse rounded-3xl bg-muted" />
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => <div key={i} className="h-28 animate-pulse rounded-2xl bg-muted" />)}
+        </div>
       </div>
     );
   }
 
+  const [total, ...rest] = kpiData;
+  const keys = ['member', 'visitor_regular', 'children', 'visitor_special'];
+  const tones = ['var(--chart-2)', 'var(--chart-3)', 'var(--chart-5)', 'var(--chart-4)'];
+  const growthText = (g: number) => `${g > 0 ? '+' : ''}${g}% in 30 days`;
+
   return (
-    <div className="grid gap-4 md:grid-cols-5">
-      {kpiData.map(({ label, count, growth, active, icon: Icon, color, bg }) => (
-        <div key={label} className="rounded-2xl border border-border/40 bg-card/60 backdrop-blur-sm p-5">
-          <div className="flex items-center gap-3 mb-3">
-            <div className={`flex h-9 w-9 items-center justify-center rounded-xl ${bg} ${color}`}>
-              <Icon className="h-5 w-5" />
-            </div>
-            <span className="text-sm font-medium text-muted-foreground">{label}</span>
-          </div>
-          <p className="font-bold text-foreground text-base tabular-nums mt-1">{count}</p>
-          <p className="text-xs text-muted-foreground mt-1">Active: {active}%</p>
-          <div className="mt-2">
-            {growth !== 0 ? (
-              <div className={`flex items-center gap-1 ${growth > 0 ? 'text-green-600' : 'text-red-600'}`}>
-                {growth > 0 ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
-                <span className="text-xs font-medium">{growth > 0 ? '+' : ''}{growth}% last 30 days</span>
-              </div>
-            ) : (
-              <span className="text-xs text-muted-foreground">0% growth</span>
-            )}
-          </div>
-        </div>
-      ))}
+    <div className="space-y-3">
+      <HeroCard
+        eyebrow={`${scopeLabel} · People on file`}
+        value={total!.count.toLocaleString()}
+        sub={`${growthText(total!.growth)} · ${rest[0]!.count} members · ${rest[1]!.count + rest[3]!.count} visitors · ${rest[2]!.count} children`}
+        ring={total!.active}
+        ringLabel="Active"
+      />
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {rest.map((k, i) => {
+          const key = keys[i]!;
+          return (
+            <RingTile key={k.label} icon={k.icon} label={`${k.label} · ${growthText(k.growth)}`}
+              value={k.count.toLocaleString()} ring={k.active} ringLabel="Active" tone={tones[i]}
+              active={selected === key}
+              onClick={onSelect ? () => onSelect(selected === key ? 'all' : key) : undefined} />
+          );
+        })}
+      </div>
     </div>
   );
 };

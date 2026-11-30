@@ -34,8 +34,8 @@
 
 # Super Admin portal rebuild (page by page)
 - [x] Dashboard: regional KPIs from global view, region/event/period filters drive the whole page
-- [ ] Members
-- [ ] Events
+- [x] Members
+- [x] Events
 - [ ] Locations
 - [ ] Finances
 - [ ] Regions
