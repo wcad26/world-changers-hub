@@ -31,3 +31,17 @@
 - [x] Events page period filter modernized
 - [x] DCG overview page modern rebuild (search, KPI rings, cards/table, status chips)
 - [x] DCG details page modern rebuild (hero, KPI tiles, attendance chart, member cards/table)
+
+# Super Admin portal rebuild (page by page)
+- [x] Dashboard: regional KPIs from global view, region/event/period filters drive the whole page
+- [ ] Members
+- [ ] Events
+- [ ] Locations
+- [ ] Finances
+- [ ] Regions
+- [ ] Reports
+- [ ] Communication
+- [ ] Homepage Settings
+- [ ] Certificates
+- [ ] About Us
+- [ ] Settings
