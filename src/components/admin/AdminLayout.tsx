@@ -295,7 +295,7 @@ const AdminLayoutMobile: React.FC<AdminLayoutProps> = ({ children, title, menuIt
       {/* Bottom navigation pill */}
       {bottomNav.length > 0 && (
         <nav className="nav-light fixed inset-x-0 bottom-0 z-50 w-full">
-          <div className="border-t border-border bg-primary pb-[env(safe-area-inset-bottom)] shadow-regal">
+          <div className="border-t border-transparent bg-primary pb-[env(safe-area-inset-bottom)] shadow-regal">
             <div className="flex items-center justify-around bg-primary px-2 py-1.5">
               {bottomNav.map(item => {
                 const isActive = location.pathname === item.path;

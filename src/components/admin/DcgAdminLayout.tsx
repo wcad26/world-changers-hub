@@ -369,7 +369,7 @@ const MobileShell: React.FC<DcgAdminLayoutProps> = ({ children, title }) => {
 
       {/* Fixed Full-Width Bottom Navigation Bar */}
       <nav aria-label="DCG bottom navigation" className="nav-light fixed inset-x-0 bottom-0 z-50 w-full">
-        <div className="w-full border-t border-border bg-primary pb-[env(safe-area-inset-bottom)] shadow-regal">
+        <div className="w-full border-t border-transparent bg-primary pb-[env(safe-area-inset-bottom)] shadow-regal">
           <div className="flex w-full items-center justify-around gap-0.5 bg-primary px-1 py-1.5">
             {MENU_ITEMS.map((item) => {
               const active = isItemActive(location.pathname, item.path);

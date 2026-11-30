@@ -264,7 +264,7 @@ const ShellMobile: React.FC<RegionalAdminShellProps> = ({ children, title, menuI
 
       {bottomNav.length > 0 && (
         <nav className="nav-light fixed inset-x-0 bottom-0 z-50 w-full">
-          <div className="w-full border-t border-border bg-primary pb-[env(safe-area-inset-bottom)] shadow-regal">
+          <div className="w-full border-t border-transparent bg-primary pb-[env(safe-area-inset-bottom)] shadow-regal">
             <div className="flex w-full items-center justify-around gap-0.5 bg-primary px-1 py-1.5">
               {bottomNav.map((item) => {
                 const isActive = location.pathname === item.path;
