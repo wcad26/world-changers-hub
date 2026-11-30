@@ -21,7 +21,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { HeroCard, RingTile, Ring, SearchBar, ChipRow } from "@/components/admin/regional/RegionalUI";
-import { Link } from "@/lib/router-compat";
 import {
   Users, Baby, Heart, CalendarDays, UsersRound,
   TrendingUp, TrendingDown, Search, CalendarIcon, Banknote, HandCoins, Crosshair, AlertCircle, Globe,
@@ -407,13 +406,6 @@ const SuperDashboard: React.FC = () => {
   const genderTotal = genderChartData.reduce((s, g) => s + g.count, 0);
   const periodLabel = periodOptions.find((p) => p.value === quickPeriod)?.label.toLowerCase();
 
-  const quickLinks = [
-    { label: "Members", href: "/admin/super/members", icon: Users, tone: "var(--chart-1)" },
-    { label: "Events", href: "/admin/super/events", icon: CalendarDays, tone: "var(--chart-2)" },
-    { label: "Regions", href: "/admin/super/regions", icon: Globe, tone: "var(--chart-4)" },
-    { label: "Finances", href: "/admin/super/finances", icon: Banknote, tone: "var(--chart-5)" },
-  ];
-
   const Tile = ({ icon: Icon, label, value, sub, tone }: { icon: any; label: string; value: React.ReactNode; sub: string; tone: string }) => (
     <div className="relative min-w-0 overflow-hidden rounded-2xl border border-border bg-card p-4">
       <div className="pointer-events-none absolute -right-10 -top-10 h-24 w-24 rounded-full blur-2xl" style={{ background: `color-mix(in oklab, ${tone} 18%, transparent)` }} />
@@ -506,18 +498,6 @@ const SuperDashboard: React.FC = () => {
           <Tile icon={Users} label="Visitors on file" value={kpis?.visitorCount ?? 0} sub="Adults not yet members" tone="var(--chart-2)" />
           <Tile icon={Baby} label="Children on file" value={kpis?.totalChildren ?? 0} sub={`${kpis?.childGrowth ?? 0}% new vs last 30 days`} tone="var(--chart-3)" />
           <Tile icon={UsersRound} label="DCG members" value={kpis?.dcgTotalMembers ?? 0} sub={`${kpis?.dcgAdults ?? 0} adults · ${kpis?.dcgChildren ?? 0} children`} tone="var(--chart-4)" />
-        </div>
-
-        {/* Quick actions */}
-        <div className="grid grid-cols-4 gap-2 sm:gap-3">
-          {quickLinks.map((a) => (
-            <Link key={a.href} to={a.href} className="group flex flex-col items-center gap-1.5 rounded-2xl border border-border bg-card p-3 text-center transition hover:-translate-y-0.5 hover:shadow-md">
-              <span className="grid h-10 w-10 place-items-center rounded-full" style={{ background: `color-mix(in oklab, ${a.tone} 15%, transparent)`, color: a.tone }}>
-                <a.icon className="h-5 w-5" />
-              </span>
-              <span className="truncate text-[11px] font-semibold text-foreground sm:text-xs">{a.label}</span>
-            </Link>
-          ))}
         </div>
 
         {/* Trend */}
