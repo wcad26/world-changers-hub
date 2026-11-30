@@ -2,7 +2,7 @@ import React, { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@/lib/router-compat";
 import type { PeriodFilters } from "@/components/admin/regional/dashboard/PeriodFilter";
-import { HeroCard, RingTile, SearchBar, RoundButton, ChipRow, TypePill } from "@/components/admin/regional/RegionalUI";
+import { SearchBar, RoundButton, ChipRow, TypePill } from "@/components/admin/regional/RegionalUI";
 import { EmptyState } from "@/components/member/MemberUI";
 import { cn } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
@@ -17,7 +17,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import {
   CalendarDays, Search, Plus, MoreHorizontal, Edit, UserCheck, Eye, EyeOff,
   Link2, Copy, Trash2, Globe, Star, Layers, Target, TrendingUp, TrendingDown,
-  ChevronDown, X, Languages, BarChart2, Repeat,
+  ChevronDown, X, Languages, BarChart2, Repeat, MapPin, Users,
 
 } from "lucide-react";
 import { useGlobalEvents, useCreateGlobalEvent, useDeleteGlobalEvent, useUpdateGlobalEvent } from "@/hooks/useGlobalEvents";
@@ -1689,17 +1689,42 @@ const SuperEvents: React.FC = () => {
         ]} />
       </div>
 
-      <HeroCard
-        eyebrow={`${regionName} · Events`}
-        value={analyticsData.total.count.toLocaleString()}
-        sub={`Avg ${analyticsData.total.avg} attending · ${analyticsData.target.totalAttendees.toLocaleString()} total attendance${analyticsData.total.growth ? ` · ${analyticsData.total.growth > 0 ? '+' : ''}${analyticsData.total.growth}% vs last month` : ''}`}
-        ring={analyticsData.target.totalCapacity > 0 ? analyticsData.target.pct : undefined}
-        ringLabel="Of capacity"
-      />
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-        <RingTile icon={Layers} label={`Regional events · avg ${analyticsData.regional.avg}`} value={analyticsData.regional.count} tone="var(--chart-2)" active={eventTypeFilter === 'regional'} onClick={() => toggleType('regional')} />
-        <RingTile icon={UserCheck} label={`DCG events · avg ${analyticsData.dcg.avg}`} value={analyticsData.dcg.count} tone="var(--chart-5)" active={eventTypeFilter === 'dcg'} onClick={() => toggleType('dcg')} />
-        <RingTile icon={Star} label={`Special events · avg ${analyticsData.special.avg}`} value={analyticsData.special.count} tone="var(--chart-4)" active={eventTypeFilter === 'special'} onClick={() => toggleType('special')} />
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary to-secondary p-5 text-primary-foreground shadow-regal">
+        <div className="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4">
+          <div className="min-w-0">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-primary-foreground/75">Events this period</p>
+            <p className="mt-1 font-heading text-4xl font-bold leading-none">{analyticsData.total.count.toLocaleString()}</p>
+            <p className="mt-2 text-xs text-primary-foreground/85">Avg {analyticsData.total.avg} attendees per event</p>
+            {analyticsData.total.growth !== 0 && (
+              <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-primary-foreground/15 px-2 py-0.5 text-[11px] font-semibold">
+                {analyticsData.total.growth > 0 ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
+                {analyticsData.total.growth > 0 ? '+' : ''}{analyticsData.total.growth}% attendance
+              </span>
+            )}
+          </div>
+          <div className="relative grid h-20 w-20 shrink-0 place-items-center rounded-full" style={{ background: `conic-gradient(currentColor ${Math.min(analyticsData.target.pct, 100) * 3.6}deg, color-mix(in oklab, currentColor 20%, transparent) 0deg)` }}>
+            <div className="grid h-[64px] w-[64px] place-items-center rounded-full bg-primary text-center">
+              <span className="font-heading text-lg font-bold leading-none">{analyticsData.target.pct}%<span className="mt-0.5 block text-[9px] font-medium opacity-80">of target</span></span>
+            </div>
+          </div>
+        </div>
+      </section>
+      <div className="grid grid-cols-3 gap-2">
+        {([
+          { key: 'regional', label: 'Regional', data: analyticsData.regional, icon: MapPin },
+          { key: 'dcg', label: 'DCG', data: analyticsData.dcg, icon: Users },
+          { key: 'special', label: 'Special', data: analyticsData.special, icon: Star },
+        ] as const).map(({ key, label, data, icon: Icon }) => {
+          const active = eventTypeFilter === key;
+          return (
+            <Button key={key} type="button" variant="ghost" onClick={() => toggleType(key)} aria-pressed={active}
+              className={cn('block h-auto min-w-0 whitespace-normal rounded-2xl border p-3 text-left transition-all', active ? 'border-primary bg-primary text-primary-foreground shadow-sm hover:bg-primary hover:text-primary-foreground' : 'border-border bg-card hover:bg-muted/50')}>
+              <Icon className={cn('h-4 w-4', active ? 'text-primary-foreground' : 'text-primary')} />
+              <p className="mt-2 font-heading text-xl font-bold leading-none">{data.count}</p>
+              <p className={cn('mt-1 text-[11px] font-medium leading-snug', active ? 'text-primary-foreground/85' : 'text-muted-foreground')}>{label} · avg {data.avg}</p>
+            </Button>
+          );
+        })}
       </div>
 
       <div className="flex items-center gap-2">

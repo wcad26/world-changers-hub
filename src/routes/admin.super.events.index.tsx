@@ -9,4 +9,16 @@ function RoutePage() {
   return (<SuperAdminSessionRoute><SuperAdminLayout><SuperAdminErrorBoundary resetKey={location.pathname}><Page /></SuperAdminErrorBoundary></SuperAdminLayout></SuperAdminSessionRoute>);
 }
 
-export const Route = createFileRoute("/admin/super/events/")({ component: RoutePage });
+export const Route = createFileRoute("/admin/super/events/")({
+  component: RoutePage,
+  head: () => ({
+    meta: [
+      { title: "Global Events | WCA Super Admin" },
+      { name: "description", content: "Manage WCA regional, DCG and special events across all regions." },
+      { property: "og:title", content: "Global Events | WCA Super Admin" },
+      { property: "og:description", content: "Manage WCA regional, DCG and special events across all regions." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+});
