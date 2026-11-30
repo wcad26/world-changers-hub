@@ -291,7 +291,7 @@ const MobileShell: React.FC<DcgAdminLayoutProps> = ({ children, title }) => {
                 <Button
                   size="icon"
                   aria-label="Open menu"
-                  className="h-9 w-9 shrink-0 rounded-full bg-primary text-primary-foreground shadow-sm hover:bg-primary/90"
+                  className="nav-light h-9 w-9 shrink-0 rounded-full bg-primary text-primary-foreground shadow-sm hover:bg-primary/90"
                 >
                   <Menu className="h-5 w-5" />
                 </Button>
@@ -368,7 +368,7 @@ const MobileShell: React.FC<DcgAdminLayoutProps> = ({ children, title }) => {
       </main>
 
       {/* Fixed Full-Width Bottom Navigation Bar */}
-      <nav aria-label="DCG bottom navigation" className="fixed inset-x-0 bottom-0 z-50 w-full">
+      <nav aria-label="DCG bottom navigation" className="nav-light fixed inset-x-0 bottom-0 z-50 w-full">
         <div className="w-full border-t border-border bg-primary pb-[env(safe-area-inset-bottom)] shadow-regal">
           <div className="flex w-full items-center justify-around gap-0.5 bg-primary px-1 py-1.5">
             {MENU_ITEMS.map((item) => {

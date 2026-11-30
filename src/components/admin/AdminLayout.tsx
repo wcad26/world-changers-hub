@@ -233,7 +233,7 @@ const AdminLayoutMobile: React.FC<AdminLayoutProps> = ({ children, title, menuIt
         </div>
         <div className="flex items-center gap-1"><ThemeToggle /><Sheet open={menuOpen} onOpenChange={setMenuOpen}>
           <SheetTrigger asChild>
-            <Button size="icon" className="shrink-0 bg-primary text-primary-foreground hover:bg-primary/90">
+            <Button size="icon" className="nav-light shrink-0 bg-primary text-primary-foreground hover:bg-primary/90">
               <Menu className="h-5 w-5" />
             </Button>
           </SheetTrigger>
@@ -294,7 +294,7 @@ const AdminLayoutMobile: React.FC<AdminLayoutProps> = ({ children, title, menuIt
 
       {/* Bottom navigation pill */}
       {bottomNav.length > 0 && (
-        <nav className="fixed inset-x-0 bottom-0 z-50 w-full">
+        <nav className="nav-light fixed inset-x-0 bottom-0 z-50 w-full">
           <div className="border-t border-border bg-primary pb-[env(safe-area-inset-bottom)] shadow-regal">
             <div className="flex items-center justify-around bg-primary px-2 py-1.5">
               {bottomNav.map(item => {

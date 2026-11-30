@@ -184,7 +184,7 @@ export default function MemberLayout({ children }: { children?: React.ReactNode 
               </div>
               <div className="flex items-center gap-1">
                 <ThemeToggle />
-                <Button size="icon" onClick={() => setMoreOpen(true)} aria-label="More pages" aria-expanded={moreOpen} aria-haspopup="dialog" className={cn('h-9 w-9 rounded-full bg-primary text-primary-foreground shadow-sm hover:bg-primary/90', moreActive && 'ring-2 ring-primary/30 ring-offset-2 ring-offset-background')}>
+                <Button size="icon" onClick={() => setMoreOpen(true)} aria-label="More pages" aria-expanded={moreOpen} aria-haspopup="dialog" className={cn('nav-light h-9 w-9 rounded-full bg-primary text-primary-foreground shadow-sm hover:bg-primary/90', moreActive && 'ring-2 ring-primary/30 ring-offset-2 ring-offset-background')}>
                   <LayoutGrid className="h-5 w-5" />
                 </Button>
               </div>
@@ -211,7 +211,7 @@ export default function MemberLayout({ children }: { children?: React.ReactNode 
 
       {/* Mobile / Tablet Bottom Navigation: OMITTED when on Bible page (replaced by Bible Bottom Nav) */}
       {!isBiblePage && (
-        <nav aria-label="Member navigation" className="min-[1025px]:hidden fixed inset-x-0 bottom-0 z-50 w-full border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-12px_color-mix(in_oklab,var(--foreground)_25%,transparent)] backdrop-blur-xl">
+        <nav aria-label="Member navigation" className="nav-light min-[1025px]:hidden fixed inset-x-0 bottom-0 z-50 w-full border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-12px_color-mix(in_oklab,var(--foreground)_25%,transparent)] backdrop-blur-xl">
           <div className="grid h-16 w-full grid-cols-4 sm:h-[68px]">
             {primaryNav.map((item) => {
               const active = isActive(item.href);
